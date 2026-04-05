@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Our Services - HOMESERVE</title>
+
+  <style>
+    /* 1. GLOBAL STYLES (Matching index.html) */
+    :root {
+      --primary-blue: #2563EB;
+      --dark-blue: #1E40AF;
+      --light-bg: #F9FAFB;
+      --text-main: #1F2937;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f4f6f9; 
+      color: var(--text-main);
+    }
+
+    /* 2. NAVIGATION (Identical to your new index.html) */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 8%;
+      background: white;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .logo {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--primary-blue);
+      letter-spacing: -1px;
+    }
+
+    .nav-links a {
+      margin-left: 25px;
+      text-decoration: none;
+      color: var(--text-main);
+      font-weight: 500;
+      transition: 0.3s;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary-blue);
+    }
+
+    .login-btn {
+      background: var(--primary-blue);
+      color: white !important;
+      padding: 8px 20px;
+      border-radius: 6px;
+    }
+
+    /* 3. PAGE TITLE SECTION */
+    .services-header {
+      text-align: center;
+      padding: 60px 20px;
+      background: white;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .services-header h1 {
+      font-size: 42px;
+      color: #111827;
+      margin-bottom: 10px;
+    }
+
+    .services-header p {
+      font-size: 18px;
+      color: #6B7280;
+    }
+
+    /* 4. THE GRID & CARDS */
+    .services-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+      padding: 50px 8%;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .service-card {
+      background: white;
+      border-radius: 15px;
+      padding: 35px;
+      text-align: center;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.03);
+      transition: all 0.3s ease;
+      border: 1px solid #f0f0f0;
+      
+      /* Animation */
+      animation: fadeInUp 0.6s ease forwards;
+      opacity: 0; 
+    }
+
+    .service-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+      border-color: var(--primary-blue);
+    }
+
+    .service-icon {
+      font-size: 55px;
+      margin-bottom: 20px;
+      display: block;
+    }
+
+    .service-card h3 {
+      font-size: 22px;
+      margin: 10px 0;
+      color: #111827;
+    }
+
+    .service-card p {
+      color: #6B7280;
+      font-size: 15px;
+      line-height: 1.6;
+      height: 48px; 
+    }
+
+    .book-btn {
+      margin-top: 25px;
+      width: 100%;
+      padding: 12px;
+      background: var(--primary-blue);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    .book-btn:hover {
+      background: var(--dark-blue);
+    }
+
+    /* 5. POP-UP ANIMATION LOGIC */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .service-card:nth-child(1) { animation-delay: 0.1s; }
+    .service-card:nth-child(2) { animation-delay: 0.2s; }
+    .service-card:nth-child(3) { animation-delay: 0.3s; }
+    .service-card:nth-child(4) { animation-delay: 0.4s; }
+    .service-card:nth-child(5) { animation-delay: 0.5s; }
+    .service-card:nth-child(6) { animation-delay: 0.6s; }
+    .service-card:nth-child(7) { animation-delay: 0.7s; }
+    .service-card:nth-child(8) { animation-delay: 0.8s; }
+    .service-card:nth-child(9) { animation-delay: 0.9s; }
+
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="logo">HOMESERVE</div>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="services.html">Services</a>
+      <a href="login.html" class="login-btn">Login</a>
+    </nav>
+  </header>
+
+  <div class="services-header">
+    <h1>Our Services</h1>
+    <p>Find the right professional for your home needs.</p>
+  </div>
+
+  <div class="services-container">
+    
+    <div class="service-card">
+      <span class="service-icon">🚰</span>
+      <h3>Plumbing</h3>
+      <p>Fixing leaks, installing pipes, and repairing water heaters.</p>
+      <button class="book-btn" onclick="bookService('Plumbing')">Book Now</button>
+    </div>
+
+    <div class="service-card">
+      <span class="service-icon">⚡</span>
+      <h3>Electrician</h3>
+      <p>Safe electrical repairs, wiring, and appliance installations.</p>
+      <button class="book-btn" onclick="bookService('Electrician')">Book Now</button>
+    </div>
+
+    <div class="service-card">
+      <span class="service-icon">📚</span>
+      <h3>Home Tutors</h3>
+      <p>Personalized learning for all subjects from certified educators.</p>
+      <button class="book-btn" onclick="bookService('Tutor')">Book Now</button>
+    </div>
+
+    <div class="service-card">
+      <span class="service-icon">🧹</span>
+      <h3>Deep Cleaning</h3>
+      <p>Professional cleaning services to make your home sparkle.</p>
+      <button class="book-btn" onclick="bookService('Cleaning')">Book Now</button>
+    </div>
+
+    <div class="service-card">
+      <span class="service-icon">🔨</span>
+      <h3>Carpentry</h3>
+      <p>Custom furniture repair and woodwork for your home.</p>
+      <button class="book-btn" onclick="bookService('Carpentry')">Book Now</button>
+    </div>
+
+    <div class="service-card">
+      <span class="service-icon">🐜</span>
+      <h3>Pest Control</h3>
+      <p>Effective and safe treatments to keep your home pest-free.</p>
+      <button class="book-btn" onclick="bookService('Pest Control')">Book Now</button>
+    </div>
+
+    <div class="service-card">
+      <span class="service-icon">🎨</span>
+      <h3>House Painting</h3>
+      <p>Give your walls a fresh look with our expert interior painters.</p>
+      <button class="book-btn" onclick="bookService('Painting')">Book Now</button>
+    </div>
+
+    <div class="service-card">
+      <span class="service-icon">⚙️</span>
+      <h3>Appliance Repair</h3>
+      <p>Expert fixing of refrigerators, washing machines, and ACs.</p>
+      <button class="book-btn" onclick="bookService('Appliance Repair')">Book Now</button>
+    </div>
+
+    <div class="service-card">
+      <span class="service-icon">📦</span>
+      <h3>Packers & Movers</h3>
+      <p>Safe and hassle-free relocation services for your belongings.</p>
+      <button class="book-btn" onclick="bookService('Packers & Movers')">Book Now</button>
+    </div>
+
+  </div>
+
+  <script>
+    function bookService(serviceName) {
+      alert("You've selected " + serviceName + ". Let's get you booked!");
+    }
+  </script>
+
+</body>
+</html>
