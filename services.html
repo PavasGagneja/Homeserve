@@ -21,7 +21,7 @@
       color: var(--text-main);
     }
 
-    /* 2. NAVIGATION (Identical to your new index.html) */
+    /* 2. NAVIGATION */
     .navbar {
       display: flex;
       justify-content: space-between;
@@ -97,8 +97,6 @@
       box-shadow: 0 4px 6px rgba(0,0,0,0.03);
       transition: all 0.3s ease;
       border: 1px solid #f0f0f0;
-      
-      /* Animation */
       animation: fadeInUp 0.6s ease forwards;
       opacity: 0; 
     }
@@ -145,40 +143,68 @@
       background: var(--dark-blue);
     }
 
-    /* 5. POP-UP ANIMATION LOGIC */
-    @keyframes fadeInUp {
-      from {
-        opacity: 0;
-        transform: translateY(20px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+    /* 5. MODAL STYLES (NEW) */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
     }
 
-    .service-card:nth-child(1) { animation-delay: 0.1s; }
-    .service-card:nth-child(2) { animation-delay: 0.2s; }
-    .service-card:nth-child(3) { animation-delay: 0.3s; }
-    .service-card:nth-child(4) { animation-delay: 0.4s; }
-    .service-card:nth-child(5) { animation-delay: 0.5s; }
-    .service-card:nth-child(6) { animation-delay: 0.6s; }
-    .service-card:nth-child(7) { animation-delay: 0.7s; }
-    .service-card:nth-child(8) { animation-delay: 0.8s; }
-    .service-card:nth-child(9) { animation-delay: 0.9s; }
+    .modal-box {
+      background: white;
+      padding: 40px;
+      border-radius: 15px;
+      width: 90%;
+      max-width: 400px;
+      text-align: center;
+      position: relative;
+    }
 
+    .modal-box input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      box-sizing: border-box;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .service-card:nth-child(n) { animation-delay: 0.2s; }
   </style>
 </head>
 <body>
 
-  <header class="navbar">
-    <div class="logo">HOMESERVE</div>
-    <nav class="nav-links">
-      <a href="index.html">Home</a>
-      <a href="services.html">Services</a>
-      <a href="login.html" class="login-btn">Login</a>
-    </nav>
-  </header>
+ <header class="navbar">
+  <div class="logo">HOMESERVE</div>
+  <nav class="nav-links" id="navLinks">
+    <a href="index.html">Home</a>
+    <a href="services.html">Services</a>
+    
+    <div id="authSection" style="display: inline-block; margin-left: 20px; position: relative;">
+      <a href="login.html" id="loginBtn" class="login-btn">Login</a>
+      
+      <div id="userDropdown" style="display: none; cursor: pointer;">
+        <span id="userNameDisplay" style="font-weight: bold; color: var(--primary-blue);">User Name ▾</span>
+        <div id="dropdownContent" style="display: none; position: absolute; right: 0; background: white; box-shadow: 0 8px 16px rgba(0,0,0,0.1); border-radius: 8px; width: 200px; padding: 10px; z-index: 5000; text-align: left;">
+          <p style="font-size: 12px; color: #666; margin: 5px 0;">Past Bookings:</p>
+          <div id="userBookingHistory" style="max-height: 150px; overflow-y: auto; font-size: 13px;">
+             </div>
+          <hr>
+          <button onclick="logout()" style="width: 100%; background: #EF4444; color: white; border: none; padding: 8px; border-radius: 5px; cursor: pointer;">Logout</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
 
   <div class="services-header">
     <h1>Our Services</h1>
@@ -186,77 +212,203 @@
   </div>
 
   <div class="services-container">
-    
     <div class="service-card">
       <span class="service-icon">🚰</span>
       <h3>Plumbing</h3>
       <p>Fixing leaks, installing pipes, and repairing water heaters.</p>
-      <button class="book-btn" onclick="bookService('Plumbing')">Book Now</button>
+      <button class="book-btn" onclick="openModal('Plumbing')">Book Now</button>
     </div>
 
     <div class="service-card">
       <span class="service-icon">⚡</span>
       <h3>Electrician</h3>
       <p>Safe electrical repairs, wiring, and appliance installations.</p>
-      <button class="book-btn" onclick="bookService('Electrician')">Book Now</button>
+      <button class="book-btn" onclick="openModal('Electrician')">Book Now</button>
     </div>
 
     <div class="service-card">
       <span class="service-icon">📚</span>
       <h3>Home Tutors</h3>
       <p>Personalized learning for all subjects from certified educators.</p>
-      <button class="book-btn" onclick="bookService('Tutor')">Book Now</button>
+      <button class="book-btn" onclick="openModal('Tutor')">Book Now</button>
     </div>
 
     <div class="service-card">
       <span class="service-icon">🧹</span>
       <h3>Deep Cleaning</h3>
       <p>Professional cleaning services to make your home sparkle.</p>
-      <button class="book-btn" onclick="bookService('Cleaning')">Book Now</button>
+      <button class="book-btn" onclick="openModal('Cleaning')">Book Now</button>
     </div>
 
     <div class="service-card">
       <span class="service-icon">🔨</span>
       <h3>Carpentry</h3>
       <p>Custom furniture repair and woodwork for your home.</p>
-      <button class="book-btn" onclick="bookService('Carpentry')">Book Now</button>
+      <button class="book-btn" onclick="openModal('Carpentry')">Book Now</button>
     </div>
 
     <div class="service-card">
       <span class="service-icon">🐜</span>
       <h3>Pest Control</h3>
       <p>Effective and safe treatments to keep your home pest-free.</p>
-      <button class="book-btn" onclick="bookService('Pest Control')">Book Now</button>
+      <button class="book-btn" onclick="openModal('Pest Control')">Book Now</button>
     </div>
 
     <div class="service-card">
       <span class="service-icon">🎨</span>
       <h3>House Painting</h3>
       <p>Give your walls a fresh look with our expert interior painters.</p>
-      <button class="book-btn" onclick="bookService('Painting')">Book Now</button>
+      <button class="book-btn" onclick="openModal('Painting')">Book Now</button>
     </div>
 
     <div class="service-card">
       <span class="service-icon">⚙️</span>
       <h3>Appliance Repair</h3>
       <p>Expert fixing of refrigerators, washing machines, and ACs.</p>
-      <button class="book-btn" onclick="bookService('Appliance Repair')">Book Now</button>
+      <button class="book-btn" onclick="openModal('Appliance Repair')">Book Now</button>
     </div>
 
     <div class="service-card">
       <span class="service-icon">📦</span>
       <h3>Packers & Movers</h3>
       <p>Safe and hassle-free relocation services for your belongings.</p>
-      <button class="book-btn" onclick="bookService('Packers & Movers')">Book Now</button>
+      <button class="book-btn" onclick="openModal('Packers & Movers')">Book Now</button>
     </div>
-
   </div>
 
-  <script>
-    function bookService(serviceName) {
-      alert("You've selected " + serviceName + ". Let's get you booked!");
-    }
-  </script>
+  <div id="bookingModal" class="modal-overlay">
+    <div class="modal-box">
+      <h2 id="modalTitle">Book Service</h2>
+      <input type="text" id="custName" placeholder="Your Name">
+      <input type="tel" id="custPhone" placeholder="Your Phone Number">
+      <button class="book-btn" id="confirmBtn" onclick="confirmBooking()">Confirm Booking</button>
+      <p onclick="closeModal()" style="margin-top:15px; cursor:pointer; color:#666;">Cancel</p>
+    </div>
+  </div>
 
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = 'https://ehwdqqrqclepkwjlygop.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_J3Qw7HQVrblL-YvxuHPLTQ_wnkGXZn7';
+  const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  let selectedService = "";
+  const currentUser = JSON.parse(localStorage.getItem('user')); 
+
+  window.onload = function() {
+    if (currentUser) {
+      document.getElementById('loginBtn').style.display = 'none';
+      document.getElementById('userDropdown').style.display = 'block';
+      document.getElementById('userNameDisplay').innerText = currentUser.name + " ▾";
+      fetchUserHistory();
+    }
+  };
+
+  // --- DROPDOWN LOGIC ---
+  const userDropdown = document.getElementById('userDropdown');
+  const dropdownContent = document.getElementById('dropdownContent');
+
+  if (userDropdown) {
+    userDropdown.onclick = function(e) {
+      e.stopPropagation();
+      const isVisible = dropdownContent.style.display === 'block';
+      dropdownContent.style.display = isVisible ? 'none' : 'block';
+    };
+  }
+
+  window.addEventListener('click', function() {
+    if (dropdownContent) dropdownContent.style.display = 'none';
+  });
+
+  // --- HISTORY FETCH ---
+  async function fetchUserHistory() {
+    const historyDiv = document.getElementById('userBookingHistory');
+    if (!historyDiv || !currentUser) return;
+
+    const { data: bookings, error } = await _supabase
+      .from('bookings')
+      .select('service_name, status, id')
+      .eq('customer_name', currentUser.name);
+
+    if (error) {
+      console.error("Error fetching history:", error);
+      historyDiv.innerHTML = "<p style='color:red; font-size:11px;'>Error loading history.</p>";
+      return;
+    }
+
+    if (bookings && bookings.length > 0) {
+      historyDiv.innerHTML = bookings.map(b => 
+        `<div style="padding: 8px 0; border-bottom: 1px solid #f0f0f0; color: #374151;">
+          <span style="display:block; font-size:10px; color:#94A3B8;">ID: #${b.id || 'N/A'}</span>
+          <span style="display:block; font-weight:600; font-size:13px;">${b.service_name}</span>
+          <span style="font-size:11px; color: #2563EB; font-weight: 500;">Status: ${b.status}</span>
+        </div>`
+      ).join('');
+    } else {
+      historyDiv.innerHTML = "<p style='color:#999; font-size:12px; padding: 10px 0;'>No bookings found.</p>";
+    }
+  }
+
+  // --- MODAL CONTROL ---
+  function openModal(serviceName) {
+    if (!currentUser) {
+      alert("Please login to book a service!");
+      window.location.href = "login.html";
+      return;
+    }
+    selectedService = serviceName;
+    document.getElementById('modalTitle').innerText = "Book " + serviceName;
+    document.getElementById('custName').value = currentUser.name; 
+    document.getElementById('bookingModal').style.display = 'flex';
+  }
+
+  function closeModal() {
+    document.getElementById('bookingModal').style.display = 'none';
+  }
+
+  // --- CONFIRM BOOKING (WITH GENERATED ID) ---
+  async function confirmBooking() {
+    const name = document.getElementById('custName').value;
+    const phone = document.getElementById('custPhone').value;
+    const btn = document.getElementById('confirmBtn');
+
+    if (!name || !phone) {
+      alert("Please fill in all details!");
+      return;
+    }
+
+    // GENERATE RANDOM 6-DIGIT SERVICE ID
+    const randomID = Math.floor(100000 + Math.random() * 900000);
+
+    btn.innerText = "Processing...";
+    btn.disabled = true;
+
+    const { error } = await _supabase.from('bookings').insert([
+      { 
+        id: randomID, 
+        customer_name: name, 
+        phone: phone, 
+        service_name: selectedService, 
+        status: 'Pending' 
+      }
+    ]);
+
+    if (error) {
+        alert("Error: " + error.message);
+    } else {
+      alert(`Success! Your booking is confirmed.\nYour Service ID is: #${randomID}`);
+      closeModal();
+      fetchUserHistory(); 
+    }
+    
+    btn.innerText = "Confirm Booking";
+    btn.disabled = false;
+  }
+
+  function logout() {
+    localStorage.clear();
+    window.location.reload();
+  }
+</script>
 </body>
 </html>

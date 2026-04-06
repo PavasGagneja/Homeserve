@@ -234,14 +234,44 @@
     </section>
   </main>
 
-  <script>
-    function handleRegister(event) {
-      event.preventDefault();
-      const name = document.getElementById('fname').value;
-      alert("Congratulations " + name + "! Your account has been created. Redirecting to login...");
-      window.location.href = "login.html";
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  // YOUR PROJECT SETTINGS
+  const SUPABASE_URL = 'https://ehwdqqrqclepkwjlygop.supabase.co'; 
+  const SUPABASE_KEY = 'sb_publishable_J3Qw7HQVrblL-YvxuHPLTQ_wnkGXZn7'; // Replace with your key
+  
+  const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  async function handleRegister(event) {
+    // 1. STOP the page from refreshing immediately
+    event.preventDefault();
+    console.log("Registration started...");
+
+    const name = document.getElementById('fname').value;
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    const role = document.getElementById('role').value;
+
+    try {
+      // 2. SEND TO SUPABASE
+      const { data, error } = await _supabase
+        .from('users')
+        .insert([{ name, email, password, role }]);
+
+      if (error) {
+        console.error("Supabase Error:", error);
+        alert("Database Error: " + error.message);
+      } else {
+        console.log("Success:", data);
+        alert("Congratulations " + name + "! Your account is saved in the Cloud.");
+        window.location.href = "login.html";
+      }
+    } catch (err) {
+      console.error("Connection Error:", err);
+      alert("Could not connect to the database. Check your internet.");
     }
-  </script>
+  }
+</script>
 
 </body>
 </html>

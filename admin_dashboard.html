@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Analytics | HOMESERVE</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #2563EB; --dark: #0F172A; --accent: #10B981; --bg: #F8FAFC; --warning: #F59E0B; --info: #3B82F6; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); margin: 0; color: #334155; }
+        
+        nav { background: white; padding: 1rem 5%; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #E2E8F0; }
+        .logo { font-weight: 800; font-size: 1.2rem; color: var(--dark); text-decoration: none; }
+        .container { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+        
+        /* Interactive Metric Cards */
+        .metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 25px; }
+        .metric-card { 
+            background: white; padding: 30px; border-radius: 20px; border: 1px solid #E2E8F0; 
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); transition: 0.3s; cursor: pointer; position: relative;
+        }
+        .metric-card:hover { transform: scale(1.02); border-color: var(--primary); box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+        .metric-card::after { content: 'Click to Manage ↗'; position: absolute; top: 20px; right: 20px; font-size: 10px; font-weight: 700; color: var(--primary); opacity: 0; transition: 0.3s; }
+        .metric-card:hover::after { opacity: 1; }
+
+        .label { font-size: 12px; color: #64748B; font-weight: 700; text-transform: uppercase; }
+        .value { font-size: 54px; font-weight: 800; margin: 5px 0; color: var(--dark); }
+        .live-jargon { font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 4px 10px; border-radius: 5px; width: fit-content; }
+
+        .card-pending { border-left: 6px solid var(--warning); }
+        .card-progress { border-left: 6px solid var(--info); }
+        .card-resolved { border-left: 6px solid var(--accent); }
+
+        /* Modal Styles */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(5px); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-content { background: white; width: 90%; max-width: 700px; border-radius: 16px; padding: 30px; max-height: 80vh; overflow-y: auto; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 12px; font-size: 11px; color: #94A3B8; text-transform: uppercase; border-bottom: 1px solid #eee; }
+        td { padding: 15px 12px; border-bottom: 1px solid #f9f9f9; font-size: 14px; }
+
+        .action-btn { padding: 6px 12px; border-radius: 6px; border: none; cursor: pointer; font-weight: 700; font-size: 11px; transition: 0.2s; }
+        .btn-accept { background: #DBEAFE; color: #1E40AF; }
+        .btn-complete { background: #D1FAE5; color: #065F46; }
+        .btn-close { background: #f1f5f9; color: #475569; }
+
+.btn-logout { 
+    background: #FEE2E2; 
+    color: #EF4444; 
+    border: 1px solid #FCA5A5; 
+    padding: 10px 20px; 
+    border-radius: 8px; 
+    cursor: pointer; 
+    font-size: 14px; 
+    font-weight: 700; 
+    transition: 0.2s; 
+}
+
+.btn-logout:hover { 
+    background: #EF4444; 
+    color: white; 
+    border-color: #EF4444;
+}
+
+    </style>
+</head>
+<body>
+
+<nav style="background: white; padding: 1rem 5%; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #E2E8F0;">
+    <div class="logo" style="font-weight: 800; font-size: 1.2rem; color: #0F172A;">
+        HOMESERVE <span style="background: #0F172A; color: white; padding: 2px 6px; border-radius: 4px; font-size: 10px;">CORE METRICS</span>
+    </div>
+    <div style="display: flex; gap: 30px; align-items: center;">
+        <span id="pingDisplay" style="font-family: 'JetBrains Mono'; color: #10B981; font-weight: 600; font-size: 12px;">DB_LATENCY: --ms</span>
+        <button class="btn-logout" onclick="logout()">Sign Out</button>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="metrics-grid">
+        <div class="metric-card card-pending" onclick="openManager('Pending')">
+            <div class="label">Active Requests</div>
+            <div class="value" id="activeCount">0</div>
+            <div class="live-jargon" style="background:#FEF3C7; color:#92400E;">MANAGE_PENDING</div>
+        </div>
+
+        <div class="metric-card card-progress" onclick="openManager('Accepted')">
+            <div class="label">Jobs in Progress</div>
+            <div class="value" id="progressCount">0</div>
+            <div class="live-jargon" style="background:#DBEAFE; color:#1E40AF;">MANAGE_ACTIVE</div>
+        </div>
+
+        <div class="metric-card card-resolved" onclick="openManager('Completed')">
+            <div class="label">Resolved Bookings</div>
+            <div class="value" id="resolvedCount">0</div>
+            <div class="live-jargon" style="background:#D1FAE5; color:#065F46;">ARCHIVE_VIEW</div>
+        </div>
+
+        <div class="metric-card" style="cursor: default; border-left: 6px solid #94A3B8;">
+            <div class="label">Memory Buffer</div>
+            <div class="value" id="memDisplay">--MB</div>
+            <div class="live-jargon" style="background:#F1F5F9; color:#475569;">HEAP_TOTAL</div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="modalTitle" style="margin:0;">Manage Bookings</h2>
+            <button class="action-btn btn-close" onclick="closeModal()">✕ Close</button>
+        </div>
+        <table>
+            <thead>
+                <tr><th>Customer</th><th>Service</th><th>Action</th></tr>
+            </thead>
+            <tbody id="modalTableBody">
+                </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+    const SUPABASE_URL = 'https://ehwdqqrqclepkwjlygop.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_J3Qw7HQVrblL-YvxuHPLTQ_wnkGXZn7';
+    const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let allBookings = [];
+
+    async function refreshData() {
+        const start = Date.now();
+        const { data, error } = await _supabase.from('bookings').select('*');
+        if (data) {
+            allBookings = data;
+            document.getElementById('activeCount').innerText = data.filter(b => b.status === 'Pending').length;
+            document.getElementById('progressCount').innerText = data.filter(b => b.status === 'Accepted').length;
+            document.getElementById('resolvedCount').innerText = data.filter(b => b.status === 'Completed').length;
+            document.getElementById('pingDisplay').innerText = `PING: ${Date.now() - start}ms`;
+        }
+    }
+
+    function openManager(status) {
+        const list = allBookings.filter(b => b.status === status);
+        document.getElementById('modalTitle').innerText = status + " Bookings";
+        const body = document.getElementById('modalTableBody');
+        
+        body.innerHTML = list.length ? list.map(b => `
+            <tr>
+                <td><b>${b.customer_name}</b><br><small>${b.phone}</small></td>
+                <td>${b.service_name}</td>
+                <td>
+                    ${status === 'Pending' ? `<button class="action-btn btn-accept" onclick="updateStatus(${b.id}, 'Accepted')">Accept</button>` : ''}
+                    ${status === 'Accepted' ? `<button class="action-btn btn-complete" onclick="updateStatus(${b.id}, 'Completed')">Complete</button>` : ''}
+                    ${status === 'Completed' ? `<span style="color:#10B981; font-weight:700;">✓ DONE</span>` : ''}
+                </td>
+            </tr>
+        `).join('') : "<tr><td colspan='3' style='text-align:center;'>No records found in this category.</td></tr>";
+
+        document.getElementById('modalOverlay').style.display = 'flex';
+    }
+
+   async function updateStatus(id, newStatus) {
+    console.log(`Attempting to update ID ${id} to ${newStatus}...`);
+    
+    const { data, error } = await _supabase
+        .from('bookings')
+        .update({ status: newStatus })
+        .eq('id', id)
+        .select(); // Added .select() to confirm the return
+
+    if (error) {
+        console.error("Update Error:", error);
+        alert("Update Failed: " + error.message + "\n(Check if RLS Update Policy is enabled in Supabase)");
+    } else {
+        console.log("Update Success:", data);
+        closeModal();
+        refreshData(); 
+    }
+}
+
+    function closeModal() { document.getElementById('modalOverlay').style.display = 'none'; }
+
+    // Real-time
+    _supabase.channel('any').on('postgres_changes',{event:'*',schema:'public',table:'bookings'},refreshData).subscribe();
+
+    window.onload = () => {
+        refreshData();
+        if(performance.memory) document.getElementById('memDisplay').innerText = Math.round(performance.memory.usedJSHeapSize/1048576) + "MB";
+    };
+
+	function logout() {
+    console.log("Logging out...");
+
+    localStorage.clear(); 
+    
+    window.location.href = "login.html"; 
+}
+</script>
+</body>
+</html>

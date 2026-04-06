@@ -61,7 +61,7 @@
       border-radius: 6px;
     }
 
-    /* 3. HERO SECTION (Split Layout) */
+    /* 3. HERO SECTION */
     .hero {
       display: flex;
       align-items: center;
@@ -129,6 +129,11 @@
       border-radius: 8px;
       cursor: pointer;
       font-weight: bold;
+      transition: 0.2s;
+    }
+
+    .search-btn:hover {
+      background: var(--dark-blue);
     }
 
     /* 5. "HOW IT WORKS" SECTION */
@@ -172,10 +177,24 @@
 
   <header class="navbar">
     <div class="logo">HOMESERVE</div>
-    <nav class="nav-links">
+    <nav class="nav-links" id="navLinks">
       <a href="index.html">Home</a>
       <a href="services.html">Services</a>
-      <a href="login.html" class="login-btn">Login</a>
+      
+      <div id="authSection" style="display: inline-block; margin-left: 20px; position: relative;">
+        <a href="login.html" id="loginBtn" class="login-btn">Login</a>
+        
+        <div id="userDropdown" style="display: none; cursor: pointer;">
+          <span id="userNameDisplay" style="font-weight: bold; color: var(--primary-blue);">User Name ▾</span>
+          <div id="dropdownContent" style="display: none; position: absolute; right: 0; background: white; box-shadow: 0 8px 16px rgba(0,0,0,0.1); border-radius: 8px; width: 220px; padding: 10px; z-index: 5000; text-align: left;">
+            <p style="font-size: 12px; color: #666; margin: 5px 0; font-weight: 600;">Recent Activity:</p>
+            <div id="userBookingHistory" style="max-height: 180px; overflow-y: auto; font-size: 13px;">
+              </div>
+            <hr style="border: 0; border-top: 1px solid #eee; margin: 10px 0;">
+            <button onclick="logout()" style="width: 100%; background: #EF4444; color: white; border: none; padding: 8px; border-radius: 5px; cursor: pointer; font-weight: bold;">Logout</button>
+          </div>
+        </div>
+      </div>
     </nav>
   </header>
 
@@ -218,15 +237,82 @@
     </div>
   </section>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    // 1. Connection Setup
+    const SUPABASE_URL = 'https://ehwdqqrqclepkwjlygop.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_J3Qw7HQVrblL-YvxuHPLTQ_wnkGXZn7';
+    const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // 2. Auth State Check
+    const currentUser = JSON.parse(localStorage.getItem('user'));
+
+    window.onload = function() {
+      if (currentUser) {
+        document.getElementById('loginBtn').style.display = 'none';
+        document.getElementById('userDropdown').style.display = 'block';
+        document.getElementById('userNameDisplay').innerText = currentUser.name + " ▾";
+        fetchUserHistory();
+      }
+
+      // Allow pressing "Enter" to search
+      document.getElementById('searchInput').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') {
+          searchService();
+        }
+      });
+    };
+
+    // 3. SEARCH LOGIC: Redirects to services.html with a query parameter
     function searchService() {
-      let query = document.getElementById("searchInput").value;
-      if (query.trim() === "") {
-        alert("Please enter a service name");
+      const query = document.getElementById('searchInput').value.trim();
+      if (query.length > 0) {
+        window.location.href = `services.html?search=${encodeURIComponent(query)}`;
       } else {
-        // Redirecting to services page with the search term (optional logic)
         window.location.href = "services.html";
       }
+    }
+
+    // 4. UI DROPDOWN LOGIC
+    document.getElementById('userDropdown').onclick = function(e) {
+      e.stopPropagation();
+      const content = document.getElementById('dropdownContent');
+      content.style.display = content.style.display === 'block' ? 'none' : 'block';
+    };
+
+    window.onclick = function() {
+      const content = document.getElementById('dropdownContent');
+      if (content) content.style.display = 'none';
+    };
+
+    // 5. DATA FETCHING: Show recent bookings in the dropdown
+    async function fetchUserHistory() {
+      const historyDiv = document.getElementById('userBookingHistory');
+      
+      const { data: bookings, error } = await _supabase
+        .from('bookings')
+        .select('service_name, status, serve_id')
+        .eq('customer_name', currentUser.name)
+        .order('created_at', { ascending: false })
+        .limit(3);
+
+      if (bookings && bookings.length > 0) {
+        historyDiv.innerHTML = bookings.map(b => 
+          `<div style="padding: 8px 0; border-bottom: 1px solid #f9f9f9; color: #4B5563;">
+            <span style="display:block; font-size:10px; color:#9CA3AF;">ID: #${b.serve_id || 'N/A'}</span>
+            <span style="display:block; font-weight:600; font-size:13px;">${b.service_name}</span>
+            <span style="font-size:11px; color:#2563EB; font-weight: 500;">Status: ${b.status}</span>
+          </div>`
+        ).join('');
+      } else {
+        historyDiv.innerHTML = "<p style='color:#999; font-size:12px; padding: 10px 0;'>No recent bookings.</p>";
+      }
+    }
+
+    // 6. LOGOUT
+    function logout() {
+      localStorage.removeItem('user');
+      window.location.reload();
     }
   </script>
 

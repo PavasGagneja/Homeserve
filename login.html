@@ -213,14 +213,44 @@
     </section>
   </main>
 
-  <script>
-    function handleLogin(event) {
-      event.preventDefault();
-      const email = document.getElementById('email').value;
-      alert("Welcome, " + email + "! Redirecting to your dashboard...");
-      window.location.href = "index.html";
-    }
-  </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = 'https://ehwdqqrqclepkwjlygop.supabase.co'; 
+  const SUPABASE_KEY = 'sb_publishable_J3Qw7HQVrblL-YvxuHPLTQ_wnkGXZn7';
+  const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+  async function handleLogin(event) {
+    event.preventDefault();
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+
+    const { data, error } = await _supabase
+      .from('users')
+      .select('*')
+      .eq('email', email)
+      .eq('password', password)
+      .single();
+
+    if (data) {
+            localStorage.setItem('user', JSON.stringify({
+        name: data.name,
+        email: data.email,
+        role: data.role
+      }));
+     
+
+       if (data.role === 'admin') {
+        window.location.href = "admin_dashboard.html";
+      } else if (data.role === 'provider') {
+        window.location.href = "provider_dashboard.html";
+      } else {
+        window.location.href = "services.html"; 
+      }
+    } else {
+      alert("Login Failed: Check your email/password");
+      console.error("Login error:", error);
+    }
+  }
+</script>
 </body>
 </html>

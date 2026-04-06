@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Provider Portal | HOMESERVE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #2563EB; --success: #10B981; --bg: #F3F4F6; --text: #1F2937; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg); margin: 0; padding-bottom: 50px; }
+        nav { background: white; padding: 1rem 5%; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .logo { font-weight: 800; font-size: 1.5rem; color: var(--primary); text-decoration: none; }
+        .container { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+        .header-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .job-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .job-card { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); border-top: 5px solid var(--primary); }
+        .job-card h3 { margin: 0 0 10px 0; color: var(--primary); }
+        .job-card p { margin: 5px 0; color: #4B5563; font-size: 14px; }
+        .accept-btn { width: 100%; background: var(--primary); color: white; border: none; padding: 12px; border-radius: 8px; font-weight: 700; cursor: pointer; margin-top: 15px; transition: 0.3s; }
+        .accept-btn:hover { background: var(--success); }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="index.html" class="logo">HOMESERVE<span>.</span></a>
+    <button onclick="localStorage.clear(); window.location.href='login.html'" style="cursor:pointer; background:none; border:none; font-weight:600; color:#EF4444;">Logout</button>
+</nav>
+
+<div class="container">
+    <div class="header-flex">
+        <h2>Available Service Jobs</h2>
+        <span style="background: white; padding: 8px 15px; border-radius: 30px; font-size: 13px; font-weight: 600; color: #4B5563;">Status: Active</span>
+    </div>
+
+    <div id="jobGrid" class="job-grid">
+        <p>Searching for jobs...</p>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+    const SUPABASE_URL = 'https://ehwdqqrqclepkwjlygop.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_J3Qw7HQVrblL-YvxuHPLTQ_wnkGXZn7';
+    const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // Retrieve the logged-in provider's details
+    const currentUser = JSON.parse(localStorage.getItem('user'));
+
+    async function fetchJobs() {
+        const { data: jobs } = await _supabase.from('bookings').select('*').eq('status', 'Pending');
+        const grid = document.getElementById('jobGrid');
+        
+        if (!grid) return; // Safety check
+        grid.innerHTML = "";
+
+        if (!jobs || jobs.length === 0) {
+            grid.innerHTML = "<div class='card' style='padding:20px; background:white; border-radius:10px;'>No new service requests found.</div>";
+            return;
+        }
+
+        jobs.forEach(job => {
+            // Using serve_id as the primary identifier per your database update
+            grid.innerHTML += `
+                <div class="job-card" style="background:white; padding:20px; border-radius:12px; margin-bottom:15px; border-left:5px solid #2563EB;">
+                    <div style="font-size:10px; color:#94A3B8; font-family:monospace;">ID: #${job.serve_id}</div>
+                    <h3 style="margin:5px 0;">${job.service_name}</h3>
+                    <p><b>Client:</b> ${job.customer_name}</p>
+                    <p><b>Contact:</b> ${job.phone}</p>
+                    <button class="accept-btn" 
+                        style="background:#2563EB; color:white; border:none; padding:10px 20px; border-radius:6px; cursor:pointer; font-weight:bold;"
+                        onclick="acceptJob(${job.serve_id}, '${job.phone}', '${job.customer_name}')">
+                        Accept & Send Text
+                    </button>
+                </div>`;
+        });
+    }
+
+    async function acceptJob(serveId, phone, customerName) {
+        if (!currentUser) {
+            alert("Session expired. Please login again.");
+            window.location.href = "login.html";
+            return;
+        }
+
+        const providerName = currentUser.name; // This is used for the text message logic
+
+        // Update status AND recorded the technician's name to trigger the Edge Function
+        const { error } = await _supabase
+            .from('bookings')
+            .update({ 
+                status: 'Accepted',
+                accepted_by: providerName // This column MUST exist in your Supabase table
+            })
+            .eq('serve_id', serveId);
+
+        if(!error) {
+            alert(`Success! Job #${serveId} Accepted.\nSMS notification triggered for ${customerName} (${phone}).`);
+            fetchJobs();
+        } else {
+            console.error("Database Error:", error);
+            alert("Error: " + error.message);
+        }
+    }
+
+    window.onload = fetchJobs;
+</script>
+</body>
+</html>
